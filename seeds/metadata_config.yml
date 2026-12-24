@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: metadata_config
+    description: "Configuration seed containing metadata for transforming raw source"
+    columns:
+      - name: raw_table_name
+        data_type: varchar(255)
+        description: "Name of the source raw table"
+
+      - name: raw_column_name
+        data_type: varchar(255)
+        description: "Original column name in the raw source table"
+
+      - name: target_column_name
+        data_type: varchar(255)
+        description: "Desired column name in the staging model"
+
+      - name: target_data_type
+        data_type: varchar(100)
+        description: "Desired Snowflake data type for the staging column"
+
+      - name: target_order_num
+        data_type: NUMBER(38,0)
+        description: "Position of the column in the resulting staging model"
