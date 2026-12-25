@@ -1,0 +1,25 @@
+8version: 2
+
+sources:
+  - name: stg_recruitment
+    description: "Data from recruitment system"
+    database: dbt_project
+    schema: analytics
+     
+    tables:
+    - name: stg_candidates
+      description: "Individuals who have applied for or are being considered for job positions"
+
+    - name: stg_employees
+      description: "People currently employed by the organization"
+
+    - name: stg_interviews
+      description: "Records of interviews conducted with candidates"
+
+    - name: stg_job_functions
+      description: "Job roles and functions within the organization"
+
+    - name: stg_skills
+      description: "Professional and technical competencies"
+
+    - name: stg_dates
