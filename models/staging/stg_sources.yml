@@ -2,24 +2,101 @@ version: 2
 
 sources:
   - name: stg_recruitment
-    description: "Data from recruitment system"
+    description: "Staging data from recruitment system"
     database: dbt_project
     schema: analytics
-     
+
     tables:
-    - name: stg_candidates
-      description: "Individuals who have applied for or are being considered for job positions"
+      - name: stg_candidates
+        description: "Individuals who have applied for or are being considered for job positions"
+        columns:
+          - name: candidate_id
+            data_tests:
+              - not_null
+              - dbt_utils.not_empty_string
 
-    - name: stg_employees
-      description: "People currently employed by the organization"
+          - name: primary_skill_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('stg_recruitment', 'stg_skills')
+                    field: skill_id
 
-    - name: stg_interviews
-      description: "Records of interviews conducted with candidates"
+          - name: job_function_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('stg_recruitment', 'stg_job_functions')
+                    field: job_function_id
 
-    - name: stg_job_functions
-      description: "Job roles and functions within the organization"
+      - name: stg_employees
+        description: "People currently employed by the organization"
+        columns:
+          - name: employee_id
+            data_tests:
+              - dbt_utils.not_empty_string
 
-    - name: stg_skills
-      description: "Professional and technical competencies"
+          - name: primary_skill_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('stg_recruitment', 'stg_skills')
+                    field: skill_id
 
-    - name: stg_dates
+          - name: job_function_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('stg_recruitment', 'stg_job_functions')
+                    field: job_function_id
+
+      - name: stg_interviews
+        description: "Records of interviews conducted with candidates"
+        columns:
+          - name: interview_id
+            data_tests:
+              - not_null
+
+          - name: candidate_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('stg_recruitment', 'stg_candidates')
+                    field: candidate_id
+
+      - name: stg_job_functions
+        description: "Job roles and functions within the organization"
+        columns:
+          - name: job_function_id
+            data_tests:
+              - not_null
+
+          - name: base_name
+            data_tests:
+              - dbt_utils.not_empty_string
+
+      - name: stg_skills
+        description: "Professional and technical competencies"
+        columns:
+          - name: skill_id
+            data_tests:
+              - not_null
+
+          - name: name
+            data_tests:
+              - dbt_utils.not_empty_string
+
+          - name: parent_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('stg_recruitment', 'stg_skills')
+                    field: skill_id
+
+      - name: stg_dates
+        description: "Date dimension"
+        columns:
+          - name: date_day
+            data_tests:
+              - not_null

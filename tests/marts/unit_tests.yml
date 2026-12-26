@@ -1,0 +1,149 @@
+version: 2
+
+unit_tests:
+  - name: test_interview_status_timeline
+    description: "Test interview status transitions and duration calculations"
+
+    model: fct_interview
+
+    given:
+      - input: ref('stg_interviews')
+        rows:
+          # Interview 1: normal status sequence
+          - {INTERVIEW_ID: 1, SOURCE_OFFSET: 1, UPDATED_AT: "2025-01-01 09:00:00", INTERVIEW_STATUS: "REQUESTED", ROW_IS_ACTIVE: 0}
+          - {INTERVIEW_ID: 1, SOURCE_OFFSET: 2, UPDATED_AT: "2025-01-01 09:30:00", INTERVIEW_STATUS: "IN_PROGRESS", ROW_IS_ACTIVE: 0}
+          - {INTERVIEW_ID: 1, SOURCE_OFFSET: 3, UPDATED_AT: "2025-01-01 09:45:00", INTERVIEW_STATUS: "IN_PROGRESS", ROW_IS_ACTIVE: 0}
+          - {INTERVIEW_ID: 1, SOURCE_OFFSET: 4, UPDATED_AT: "2025-01-01 10:00:00", INTERVIEW_STATUS: "PENDING_FEEDBACK", ROW_IS_ACTIVE: 0}
+          - {INTERVIEW_ID: 1, SOURCE_OFFSET: 5, UPDATED_AT: "2025-01-01 10:15:00", INTERVIEW_STATUS: "COMPLETED", ROW_IS_ACTIVE: 1}
+
+          # Interview 2: no completed status
+          - {INTERVIEW_ID: 2, SOURCE_OFFSET: 6, UPDATED_AT: "2025-01-02 09:00:00", INTERVIEW_STATUS: "IN_PROGRESS", ROW_IS_ACTIVE: 0}
+          - {INTERVIEW_ID: 2, SOURCE_OFFSET: 7, UPDATED_AT: "2025-01-02 09:30:00", INTERVIEW_STATUS: "PENDING_FEEDBACK", ROW_IS_ACTIVE: 1}
+
+          # Interview 3: inactive current record
+          - {INTERVIEW_ID: 3, SOURCE_OFFSET: 8, UPDATED_AT: "2025-01-03 09:00:00", INTERVIEW_STATUS: "REQUESTED", ROW_IS_ACTIVE: 0}
+
+    expect:
+      rows:
+        - INTERVIEW_ID: 1
+          INTERVIEW_STATUS: "COMPLETED"
+          REQUESTED_DATETIME: "2025-01-01 09:00:00"
+          IN_PROGRESS_DATETIME: "2025-01-01 09:30:00"
+          PENDING_FEEDBACK_DATETIME: "2025-01-01 10:00:00"
+          COMPLETED_DATETIME: "2025-01-01 10:15:00"
+          INTERVIEW_DURATION: 1800
+          FEEDBACK_DELAY: 900
+
+        - INTERVIEW_ID: 2
+          INTERVIEW_STATUS: "PENDING_FEEDBACK"
+          REQUESTED_DATETIME: null
+          IN_PROGRESS_DATETIME: "2025-01-02 09:00:00"
+          PENDING_FEEDBACK_DATETIME: "2025-01-02 09:30:00"
+          COMPLETED_DATETIME: null
+          INTERVIEW_DURATION: 1800
+          FEEDBACK_DELAY: null
+
+
+  - name: test_interview_time_traps
+    description: "Test interview time traps for same interview and same candidate"
+
+    model: interview_time_trap
+
+    overrides:
+      vars:
+        interview_time_trap_config: >-
+          [
+            {
+              "name": "IN_PROGRESS_TO_PENDING_FEEDBACK",
+              "scope": "SAME_INTERVIEW",
+              "start_event": "IN_PROGRESS",
+              "end_event": "PENDING_FEEDBACK"
+            },
+            {
+              "name": "TECHNICAL_COMPLETED_TO_PROJECT_CREATED",
+              "scope": "SAME_CANDIDATE",
+              "start_type": "Technical",
+              "start_event": "COMPLETED",
+              "end_type": "Project",
+              "end_event": "CREATED"
+            },
+            {
+              "name": "PROJECT_COMPLETED_TO_TECHNICAL_CREATED",
+              "scope": "SAME_CANDIDATE",
+              "start_type": "Project",
+              "start_event": "COMPLETED",
+              "end_type": "Technical",
+              "end_event": "CREATED"
+            }
+          ]
+
+    given:
+      - input: ref('fct_interview')
+        rows:
+          # Candidate 101: Technical interview
+          - INTERVIEW_ID: 1
+            CANDIDATE_ID: 101
+            INTERVIEW_TYPE: "Technical"
+            CREATED_AT: "2025-01-01 08:00:00"
+            IN_PROGRESS_DATETIME: "2025-01-01 08:30:00"
+            PENDING_FEEDBACK_DATETIME: "2025-01-01 08:45:00"
+            COMPLETED_DATETIME: "2025-01-01 09:00:00"
+
+          # Candidate 101: first Project interview
+          - INTERVIEW_ID: 2
+            CANDIDATE_ID: 101
+            INTERVIEW_TYPE: "Project"
+            CREATED_AT: "2025-01-01 10:00:00"
+            IN_PROGRESS_DATETIME: null
+            PENDING_FEEDBACK_DATETIME: null
+            COMPLETED_DATETIME: "2025-01-01 11:00:00"
+
+          # Candidate 101: second Project interview
+          - INTERVIEW_ID: 3
+            CANDIDATE_ID: 101
+            INTERVIEW_TYPE: "Project"
+            CREATED_AT: "2025-01-01 10:30:00"
+            IN_PROGRESS_DATETIME: null
+            PENDING_FEEDBACK_DATETIME: null
+            COMPLETED_DATETIME: "2025-01-01 11:30:00"
+
+          # Candidate 101: next Technical interview
+          - INTERVIEW_ID: 4
+            CANDIDATE_ID: 101
+            INTERVIEW_TYPE: "Technical"
+            CREATED_AT: "2025-01-01 12:00:00"
+            IN_PROGRESS_DATETIME: null
+            PENDING_FEEDBACK_DATETIME: null
+            COMPLETED_DATETIME: "2025-01-01 13:00:00"
+
+          # Candidate 202: no following Project interview
+          - INTERVIEW_ID: 5
+            CANDIDATE_ID: 202
+            INTERVIEW_TYPE: "Technical"
+            CREATED_AT: "2025-01-02 08:00:00"
+            IN_PROGRESS_DATETIME: null
+            PENDING_FEEDBACK_DATETIME: null
+            COMPLETED_DATETIME: "2025-01-02 09:00:00"
+
+    expect:
+      rows:
+        - CANDIDATE_ID: 101
+          INTERVIEW_TIME_TRAP_NAME: "IN_PROGRESS_TO_PENDING_FEEDBACK"
+          TRAP_DURATION: 900
+          TRAP_START_DATETIME: "2025-01-01 08:30:00"
+          TRAP_END_DATETIME: "2025-01-01 08:45:00"
+          TRAP_START_INTERVIEW_ID: 1
+
+        - CANDIDATE_ID: 101
+          INTERVIEW_TIME_TRAP_NAME: "TECHNICAL_COMPLETED_TO_PROJECT_CREATED"
+          TRAP_DURATION: 3600
+          TRAP_START_DATETIME: "2025-01-01 09:00:00"
+          TRAP_END_DATETIME: "2025-01-01 10:00:00"
+          TRAP_START_INTERVIEW_ID: 1
+
+        - CANDIDATE_ID: 101
+          INTERVIEW_TIME_TRAP_NAME: "PROJECT_COMPLETED_TO_TECHNICAL_CREATED"
+          TRAP_DURATION: 3600
+          TRAP_START_DATETIME: "2025-01-01 11:00:00"
+          TRAP_END_DATETIME: "2025-01-01 12:00:00"
+          TRAP_START_INTERVIEW_ID: 2
