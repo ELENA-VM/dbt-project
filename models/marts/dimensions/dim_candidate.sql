@@ -1,0 +1,12 @@
+
+select
+    SOURCE_OFFSET,
+    CANDIDATE_ID,
+    PRIMARY_SKILL_ID,
+    STAFFING_STATUS,
+    ENGLISH_LEVEL,
+    JOB_FUNCTION_ID,
+    ROW_VALID_FROM as VALID_FROM_DATETIME,
+    ROW_VALID_TO as VALID_TO_DATETIME
+
+from {{ ref('stg_candidates') }}

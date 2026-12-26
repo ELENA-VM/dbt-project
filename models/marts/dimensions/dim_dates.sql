@@ -92,8 +92,8 @@ holidays as (
 final as (
 
     select
+        to_number(to_char(d.date, 'YYYYMMDD')) as date_key,
         d.date,
-
         year(d.date) as year,
         quarter(d.date) as quarter,
         month(d.date) as month,

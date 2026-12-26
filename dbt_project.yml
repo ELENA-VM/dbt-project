@@ -22,6 +22,32 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "target"
   - "dbt_packages"
 
+vars:
+  interview_time_trap_config: >-
+    [
+      {
+        "name": "IN_PROGRESS_TO_PENDING_FEEDBACK",
+        "scope": "SAME_INTERVIEW",
+        "start_event": "IN_PROGRESS",
+        "end_event": "PENDING_FEEDBACK"
+      },
+      {
+        "name": "TECHNICAL_COMPLETED_TO_PROJECT_CREATED",
+        "scope": "SAME_CANDIDATE",
+        "start_type": "Technical",
+        "start_event": "COMPLETED",
+        "end_type": "Project",
+        "end_event": "CREATED"
+      },
+      {
+        "name": "PROJECT_COMPLETED_TO_TECHNICAL_CREATED",
+        "scope": "SAME_CANDIDATE",
+        "start_type": "Project",
+        "start_event": "COMPLETED",
+        "end_type": "Technical",
+        "end_event": "CREATED"
+      }
+    ]
 
 # Configuring models
 # Full documentation: https://docs.getdbt.com/docs/configuring-models
@@ -29,10 +55,15 @@ clean-targets:         # directories to be removed by `dbt clean`
 # In this example config, we tell dbt to build all models in the example/
 # directory as views. These settings can be overridden in the individual model
 # files using the `{{ config(...) }}` macro.
+
 models:
   data_warehouse:
     +materialized: view
-
+#     staging:
+#       +schema: STAGING
+      
+    marts:
+      +materialized: table
 
 seeds:
   data_warehouse:
