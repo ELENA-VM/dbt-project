@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: dim_employee
+    description: "{{ doc('employee_entity') }}"
+    columns:
+      - name: EMPLOYEE_ID
+        description: "Identifier used to distinguish an employee."
+      - name: WORK_START_DATE
+        description: "{{ doc('employee_work_start_date') }}"
+      - name: WORK_END_DATE
+        description: "The date when an employee stopped working in the organization."
+      - name: JOB_FUNCTION_ID
+        description: "The professional area or role assigned to the employee."
+      - name: PRIMARY_SKILL_ID
+        description: "The employee's main professional skill."
+
+  - name: fct_interview
+    description: "{{ doc('interview_entity') }}"
+    columns:
+      - name: INTERVIEW_ID
+        description: "Identifier used to distinguish an interview."
+      - name: CANDIDATE_ID
+        description: "Identifier of the candidate participating in the interview."
+      - name: INTERVIEW_STATUS
+        description: "The current stage of the interview in the recruitment process."
+      - name: INTERVIEW_DURATION
+        description: "Time between the interview starting and feedback being requested, measured in seconds."
+      - name: FEEDBACK_DELAY
+        description: "Time between feedback being requested and the interview being completed, measured in seconds."
+
+  - name: interview_time_trap
+    description: "{{ doc('interview_time_traps_entity') }}"
+    columns:
+      - name: CANDIDATE_ID
+        description: "Identifier of the candidate associated with the measured time period."
+      - name: INTERVIEW_TIME_TRAP_NAME
+        description: "Name of the recruitment process interval being measured."
+      - name: TRAP_DURATION
+        description: "Duration of the measured waiting period, in seconds."
+      - name: TRAP_START_DATETIME
+        description: "Date and time when the measured period started."
+      - name: TRAP_END_DATETIME
+        description: "Date and time when the measured period ended."
+      - name: TRAP_START_INTERVIEW_ID
+        description: "Identifier of the interview where the measured period started."
