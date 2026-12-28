@@ -13,4 +13,5 @@ dbt-env/
 # Secrets
 .env
 
-.venv/
+rsa_key.p8
+rsa_key.pub
