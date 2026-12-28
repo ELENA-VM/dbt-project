@@ -1,0 +1,96 @@
+version: 2
+
+semantic_models:
+  - name: interviews
+    description: "Interview analytics semantic model"
+    model: ref('fct_interview')
+
+    defaults:
+      agg_time_dimension: created_date
+
+    entities:
+      - name: interview
+        type: primary
+        expr: INTERVIEW_ID
+
+      - name: candidate
+        type: foreign
+        expr: CANDIDATE_ID
+
+      - name: interviewer
+        type: foreign
+        expr: INTERVIEWER_ID
+
+    dimensions:
+      - name: created_date
+        type: time
+        expr: CREATED_DATE
+        type_params:
+          time_granularity: day
+
+      - name: interview_status
+        type: categorical
+        expr: INTERVIEW_STATUS
+
+      - name: candidate_type
+        type: categorical
+        expr: CANDIDATE_TYPE
+
+      - name: interview_type
+        type: categorical
+        expr: INTERVIEW_TYPE
+
+      - name: location
+        type: categorical
+        expr: LOCATION
+
+      - name: run_type
+        type: categorical
+        expr: RUN_TYPE
+
+      - name: media_status
+        type: categorical
+        expr: MEDIA_STATUS
+
+      - name: invite_answer_status
+        type: categorical
+        expr: INVITE_ANSWER_STATUS
+
+    measures:
+      - name: interview_count
+        description: "Number of unique interviews"
+        agg: count_distinct
+        expr: INTERVIEW_ID
+
+      - name: total_interview_duration
+        description: "Total interview duration in seconds"
+        agg: sum
+        expr: INTERVIEW_DURATION
+
+      - name: average_interview_duration
+        description: "Average interview duration in seconds"
+        agg: average
+        expr: INTERVIEW_DURATION
+
+      - name: average_feedback_delay
+        description: "Average feedback delay in seconds"
+        agg: average
+        expr: FEEDBACK_DELAY
+
+      - name: completed_interview_count
+        description: "Number of completed interviews"
+        agg: count_distinct
+        expr: |
+          case
+            when INTERVIEW_STATUS = 'COMPLETED'
+            then INTERVIEW_ID
+          end
+
+      - name: cancelled_interview_count
+        description: "Number of cancelled interviews"
+        agg: count_distinct
+        expr: |
+          case
+            when INTERVIEW_STATUS = 'CANCELLED'
+            then INTERVIEW_ID
+          end

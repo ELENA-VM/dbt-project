@@ -1,0 +1,51 @@
+version: 2
+
+metrics:
+  - name: total_interviews
+    label: Total Interviews
+    description: "Total number of unique interviews"
+    type: simple
+    type_params:
+      measure: interview_count
+
+  - name: average_interview_duration
+    label: Average Interview Duration
+    description: "Average interview duration in seconds"
+    type: simple
+    type_params:
+      measure: average_interview_duration
+
+  - name: average_feedback_delay
+    label: Average Feedback Delay
+    description: "Average feedback delay in seconds"
+    type: simple
+    type_params:
+      measure: average_feedback_delay
+
+  - name: completed_interviews
+    label: Completed Interviews
+    description: "Number of completed interviews"
+    type: simple
+    type_params:
+      measure: completed_interview_count
+
+  - name: cancelled_interviews
+    label: Cancelled Interviews
+    description: "Number of cancelled interviews"
+    type: simple
+    type_params:
+      measure: cancelled_interview_count
+
+saved_queries:
+  - name: interview_performance
+    description: "Monthly interview performance analytics"
+    label: Interview Performance
+    query_params:
+      metrics:
+        - total_interviews
+        - average_interview_duration
+        - average_feedback_delay
+        - completed_interviews
+        - cancelled_interviews
+      group_by:
+        - "Dimension('interviews__created_date').grain('month')"
