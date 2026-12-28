@@ -15,3 +15,6 @@ dbt-env/
 
 rsa_key.p8
 rsa_key.pub
+rsa_key.der
+rsa_public_check.der
+rsa_public_hash.bin

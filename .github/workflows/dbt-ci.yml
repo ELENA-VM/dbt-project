@@ -37,6 +37,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install dbt-snowflake
 
+      - name: Prepare Snowflake private key
+        run: |
+          echo "$DBT_ENV_SECRET_SNOWFLAKE_PRIVATE_KEY" | base64 --decode > "$RUNNER_TEMP/snowflake_key.der"
+          openssl pkcs8 -inform DER -in "$RUNNER_TEMP/snowflake_key.der" -out "$RUNNER_TEMP/snowflake_key.pem" -nocrypt
+          chmod 600 "$RUNNER_TEMP/snowflake_key.pem"
+
       - name: Create dbt profile
         run: |
           mkdir -p ~/.dbt
@@ -54,7 +60,7 @@ jobs:
                 schema: ANALYTICS_CI
                 threads: 1
                 authenticator: SNOWFLAKE_JWT
-                private_key: "{{ env_var('DBT_ENV_SECRET_SNOWFLAKE_PRIVATE_KEY') }}"
+                private_key_path: "{{ env_var('RUNNER_TEMP') }}/snowflake_key.pem"
           EOF
 
       - name: Install dbt packages
