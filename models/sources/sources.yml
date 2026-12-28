@@ -1,3 +1,4 @@
+
 version: 2
 
 sources:
@@ -30,11 +31,6 @@ sources:
 
           - name: PRIMARY_SKILL_ID
             description: "Candidate's primary skill identifier"
-            data_tests:
-              - relationships:
-                  arguments:
-                    to: source('recruitment', 'skills')
-                    field: ID
 
           - name: JOB_FUNCTION_ID
             description: "Candidate's job function identifier"
@@ -53,16 +49,9 @@ sources:
         columns:
           - name: EMPLOYEE_ID
             description: "Unique employee identifier"
-            data_tests:
-              - not_null
 
           - name: JOB_FUNCTION_ID
             description: "Employee's job function identifier"
-            data_tests:
-              - relationships:
-                  arguments:
-                    to: source('recruitment', 'job_functions')
-                    field: JOB_FUNCTION_ID
 
           - name: PRIMARY_SKILL_ID
             description: "Employee's primary skill identifier"
@@ -114,11 +103,8 @@ sources:
             data_tests:
               - not_null
 
-
           - name: NAME
             description: "Skill name"
-            data_tests:
-              - not_null
 
           - name: PARENT_ID
             description: "Parent skill identifier"

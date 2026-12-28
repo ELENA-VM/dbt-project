@@ -1,7 +1,6 @@
-
 SELECT
-    ID,
+    SKILL_ID,
     PARENT_ID,
     NAME
-FROM {{ source('stg_recruitment', 'stg_skills') }}
-WHERE ID = PARENT_ID
+FROM {{ ref('stg_skills') }}
+WHERE SKILL_ID = PARENT_ID

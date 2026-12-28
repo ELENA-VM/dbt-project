@@ -60,8 +60,12 @@ with trap_results as (
               and start_i.COMPLETED_DATETIME is not null
 
             qualify row_number() over (
-                partition by start_i.INTERVIEW_ID
-                order by end_i.CREATED_AT, end_i.INTERVIEW_ID
+                partition by start_i.CANDIDATE_ID
+                order by
+                    start_i.COMPLETED_DATETIME,
+                    start_i.INTERVIEW_ID,
+                    end_i.CREATED_AT,
+                    end_i.INTERVIEW_ID
             ) = 1
 
         {% endif %}

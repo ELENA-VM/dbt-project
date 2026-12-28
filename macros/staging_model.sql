@@ -1,4 +1,4 @@
-{% macro staging_model(raw_table_name, source_table_name, unique_key) %}
+{% macro staging_model(raw_table_name, source_table_name, unique_key, where_condition=none) %}
 
     {% set columns = get_columns(raw_table_name) %}
 
@@ -15,6 +15,10 @@
             ) as created_at
 
         from {{ source('recruitment', source_table_name) }}
+
+        {% if where_condition %}
+            where {{ where_condition }}
+        {% endif %}
 
     ),
 

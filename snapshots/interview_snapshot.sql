@@ -1,4 +1,6 @@
+
 {% snapshot interview_snapshot %}
+
 {{
     config(
         target_schema='snapshots',
@@ -9,5 +11,8 @@
     )
 }}
 
-    select * from {{ source('stg_recruitment', 'stg_interviews') }}
+select *
+from {{ ref('stg_interviews') }}
+where ROW_IS_ACTIVE = 1
+
 {% endsnapshot %}
